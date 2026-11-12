@@ -74,3 +74,10 @@
 - What I asked for: Add missing descriptions for my vendor items before the M1 deadline and move react-done to the corrected commit.
 - What I kept, changed or rejected, and why: Codex added short descriptions based on the names of my 12 Bubur Bakar dishes. Prices, IDs, availability, and other vendors were preserved. The descriptions are draft menu copy; I should check them against the actual dishes for my report.
 - One thing the AI got wrong and how I fixed it: No specific error identified during this correction.
+
+## Week 5
+
+- Tool(s): ChatGPT Codex
+- What I asked for: Implement Firebase authentication with AuthProvider, login/register pages, protected routes, header login/logout controls, and user-specific favourites.
+- What I kept, changed or rejected, and why: Kept the AuthContext flow, Firebase sign-in/register/logout calls, protected routes, registration validation, and guest login links. Changed favourites to persist signed-in users' item IDs under `ce-favs-<uid>` and fixed the vendor JSON source used by Vite.
+- One thing the AI got wrong and how I fixed it: The AI initially edited `dist/api/vendors.json`, but the running Vite app reads `public/api/vendors.json`; I applied the data update to the public file instead.

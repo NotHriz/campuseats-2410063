@@ -1,14 +1,28 @@
+import { useEffect, useState } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
+import { useAuth } from '../hooks/useAuth.js'
 
 export function CartProvider({ children }) {
+  const { user } = useAuth()
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
   const [orders, setOrders] = useLocalStorage('campuseats-orders', [])
+  const [favourites, setFavourites] = useState([])
+  const favouritesKey = user ? `ce-favs-${user.uid}` : null
 
-  const [favourites, setFavourites] = useLocalStorage(
-  'campuseats-favourites',
-  []
-  )
+  useEffect(() => {
+    if (!favouritesKey) {
+      setFavourites([])
+      return
+    }
+
+    try {
+      const saved = localStorage.getItem(favouritesKey)
+      setFavourites(saved !== null ? JSON.parse(saved) : [])
+    } catch {
+      setFavourites([])
+    }
+  }, [favouritesKey])
 
   const count = cart.reduce((sum, line) => sum + line.qty, 0)
   const total = cart.reduce(
@@ -66,11 +80,16 @@ export function CartProvider({ children }) {
   }
 
   function toggleFavourite(itemId) {
-    setFavourites((previous) =>
-      previous.includes(itemId)
+    if (!favouritesKey) return
+
+    setFavourites((previous) => {
+      const next = previous.includes(itemId)
         ? previous.filter((id) => id !== itemId)
         : [...previous, itemId]
-    )
+
+      localStorage.setItem(favouritesKey, JSON.stringify(next))
+      return next
+    })
   }
 
   return (
