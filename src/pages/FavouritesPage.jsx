@@ -23,6 +23,7 @@ function FavouritesPage() {
             [vendor.id]: items.map((item) => ({
               ...item,
               vendorName: vendor.name,
+              vendorOwnerUid: vendor.ownerUid ?? null,
             })),
           })),
         (err) => console.error('Menu listener error:', err)
