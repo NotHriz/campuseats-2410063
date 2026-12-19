@@ -1,8 +1,19 @@
 import { Link } from 'react-router'
-import { useCart } from '../hooks/useCart.js'
+import { useMyOrders } from '../hooks/useMyOrders.js'
+import { Loading, ErrorMessage } from '../components/Status.jsx'
+import OrderStatus from '../components/OrderStatus.jsx'
+import OrderActions from '../components/OrderActions.jsx'
 
 function OrdersPage() {
-  const { orders } = useCart()
+  const { orders, loading, error } = useMyOrders()
+
+  if (loading) return <Loading />
+
+  if (error) {
+    return (
+      <ErrorMessage message={error} onRetry={() => window.location.reload()} />
+    )
+  }
 
   if (orders.length === 0) {
     return (
@@ -16,26 +27,26 @@ function OrdersPage() {
   return (
     <>
       <h2 className="section-title">My orders</h2>
+      <p className="muted">Status updates appear here live.</p>
 
       <ul className="order-list">
         {orders.map((order) => (
           <li key={order.id} className="card">
-            <h3>Order for {order.name}</h3>
-            <p>Mahallah: {order.mahallah}</p>
-            <p>Pickup time: {order.pickupTime}</p>
-            <p className="muted">
-              Placed: {new Date(order.createdAt).toLocaleString()}
+            <p className="cart-name">
+              {order.vendorName} · pickup {order.pickupTime}
             </p>
-
-            <ul>
-              {order.items.map(({ item, qty }) => (
-                <li key={item.id}>
-                  {item.name} × {qty} — RM {(item.price * qty).toFixed(2)}
-                </li>
-              ))}
-            </ul>
-
-            <p className="price">Total: RM {order.total.toFixed(2)}</p>
+            <p className="muted">
+              {order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}
+            </p>
+            <p className="muted">
+              Placed{' '}
+              {order.createdAt
+                ? order.createdAt.toDate().toLocaleString('en-MY')
+                : 'just now'}
+            </p>
+            <p className="price">RM {order.total.toFixed(2)}</p>
+            <OrderStatus status={order.status} />
+            {order.status === 'Received' && <OrderActions order={order} />}
           </li>
         ))}
       </ul>
