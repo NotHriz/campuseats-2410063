@@ -14,20 +14,31 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true) // true until Firebase answers
 
   useEffect(() => {
+    let cancelled = false
+    let runId = 0
     let stopProfile = () => {}
     const stopAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      const currentRun = ++runId
       stopProfile()
       setUser(firebaseUser)
       if (!firebaseUser) { setProfile(null); setLoading(false); return }
       setLoading(true) // wait for the role before showing role-based pages
       try { await ensureUserProfile(firebaseUser) } catch (err) { console.error(err) }
+      if (cancelled || currentRun !== runId) return
       stopProfile = subscribeToProfile(
         firebaseUser.uid,
-        (p) => { setProfile(p); setLoading(false) },
-        () => setLoading(false),
+        (p) => {
+          if (cancelled || currentRun !== runId) return
+          setProfile(p)
+          setLoading(false)
+        },
+        () => {
+          if (cancelled || currentRun !== runId) return
+          setLoading(false)
+        },
       )
     })
-    return () => { stopAuth(); stopProfile() } // two listeners, two cleanups
+    return () => { cancelled = true; stopAuth(); stopProfile() } // two listeners, two cleanups
   }, [])
 
   async function register(name, email, password) {

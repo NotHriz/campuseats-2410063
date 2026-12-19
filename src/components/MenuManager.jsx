@@ -32,7 +32,7 @@ function MenuManager({ vendorId }) {
             <label>
               <input
                 type="checkbox"
-                checked={item.available}
+                checked={Boolean(item.available)}
                 onChange={(e) => setItemAvailable(vendorId, item.id, e.target.checked)}
               />{' '}
               Available
@@ -55,6 +55,8 @@ function MenuManager({ vendorId }) {
             name={f}
             placeholder={f === 'photoUrl' ? 'Photo link (optional)' : f}
             type={f === 'price' ? 'number' : 'text'}
+            step={f === 'price' ? '0.01' : undefined}
+            min={f === 'price' ? '0.01' : undefined}
             value={values[f]}
             onChange={handleChange}
           />
