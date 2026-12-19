@@ -89,3 +89,10 @@
 - What I asked for: Step-by-step guidance through Week 6 (Firestore setup, seeding, live vendor/menu listeners), then help completing B4–B6 (orders CRUD, live status tracker, and moving favourites to Firestore) and preparing the Week 6 reflection.
 - What I kept, changed or rejected, and why: Kept the three-layer architecture (`src/services/` for Firestore calls, `src/hooks/` for `onSnapshot` + `useEffect` cleanup, and `src/pages/`/`src/components/` for UI). Typed B1–B3 myself with debugging help, then had the assistant complete B4–B6 (`orders.js`, `useMyOrders.js`, `OrderStatus.jsx`, `OrderActions.jsx`, `favourites.js`, and updating `FavouritesPage.jsx` to read `menu` subcollections).
 - One thing the AI got wrong and how I fixed it: Initially `FavouritesPage.jsx` still read `vendor.menu` from `vendors`, which no longer exists on the vendor document once menus moved to the `menu` subcollection; we updated `FavouritesPage.jsx` to subscribe to each vendor's `menu` subcollection with `subscribeToMenu`.
+
+## Week 8
+
+- Tool(s): Antigravity
+- What I asked for: Download Week 8 materials from iTaLeEM and implement the Week 8 lab requirements (performance optimization, Vitest tests, personal feature unit tests, Firebase Hosting config/deployment, and docs).
+- What I kept, changed or rejected, and why: Kept `memo` on `MenuItemCard`, `useCallback` + `useMemo` in `CartProvider`, `React.lazy` + `Suspense` for `DashboardPage`, `AdminPage`, and `SeedPage`, pure `validateCheckout` and `toggleFavouriteId` modules, Vitest + React Testing Library tests, and `firebase.json` configured with `dist`, SPA rewrite, and `firestore.rules`.
+- One thing the AI got wrong and how I fixed it: (To be updated after manual browser/phone verification and any screenshot capture for `docs/m2/`.)
