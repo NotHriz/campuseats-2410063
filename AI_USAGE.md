@@ -81,3 +81,11 @@
 - What I asked for: Implement Firebase authentication with AuthProvider, login/register pages, protected routes, header login/logout controls, and user-specific favourites.
 - What I kept, changed or rejected, and why: Kept the AuthContext flow, Firebase sign-in/register/logout calls, protected routes, registration validation, and guest login links. Changed favourites to persist signed-in users' item IDs under `ce-favs-<uid>` and fixed the vendor JSON source used by Vite.
 - One thing the AI got wrong and how I fixed it: The AI initially edited `dist/api/vendors.json`, but the running Vite app reads `public/api/vendors.json`; I applied the data update to the public file instead.
+
+
+## Week 6
+
+- Tool(s): Antigravity
+- What I asked for: Step-by-step guidance through Week 6 (Firestore setup, seeding, live vendor/menu listeners), then help completing B4–B6 (orders CRUD, live status tracker, and moving favourites to Firestore) and preparing the Week 6 reflection.
+- What I kept, changed or rejected, and why: Kept the three-layer architecture (`src/services/` for Firestore calls, `src/hooks/` for `onSnapshot` + `useEffect` cleanup, and `src/pages/`/`src/components/` for UI). Typed B1–B3 myself with debugging help, then had the assistant complete B4–B6 (`orders.js`, `useMyOrders.js`, `OrderStatus.jsx`, `OrderActions.jsx`, `favourites.js`, and updating `FavouritesPage.jsx` to read `menu` subcollections).
+- One thing the AI got wrong and how I fixed it: Initially `FavouritesPage.jsx` still read `vendor.menu` from `vendors`, which no longer exists on the vendor document once menus moved to the `menu` subcollection; we updated `FavouritesPage.jsx` to subscribe to each vendor's `menu` subcollection with `subscribeToMenu`.
