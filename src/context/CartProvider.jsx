@@ -6,7 +6,6 @@ import { useAuth } from '../hooks/useAuth.js'
 export function CartProvider({ children }) {
   const { user } = useAuth()
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
-  const [orders, setOrders] = useLocalStorage('campuseats-orders', [])
   const [favourites, setFavourites] = useState([])
   const favouritesKey = user ? `ce-favs-${user.uid}` : null
 
@@ -64,18 +63,7 @@ export function CartProvider({ children }) {
     )
   }
 
-  function placeOrder(details) {
-    if (cart.length === 0) return
-
-    const order = {
-      ...details,
-      id: crypto.randomUUID(),
-      createdAt: new Date().toISOString(),
-      items: cart,
-      total,
-    }
-
-    setOrders((previous) => [order, ...previous])
+  function clearCart() {
     setCart([])
   }
 
@@ -96,13 +84,12 @@ export function CartProvider({ children }) {
     <CartContext.Provider
       value={{
         cart,
-        orders,
         count,
         total,
         addToCart,
         changeQty,
         removeFromCart,
-        placeOrder,
+        clearCart,
         favourites,
         toggleFavourite,
       }}
