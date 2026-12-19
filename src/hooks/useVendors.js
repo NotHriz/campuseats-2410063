@@ -8,16 +8,19 @@ export function useVendors() {
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
-    setLoading(true)
-    setError(null)
-
     const unsubscribe = subscribeToVendors(
-      (data) => { setVendors(data); setLoading(false) },
-      (err) => { setError(err); setLoading(false) }
+      (data) => { setVendors(data); setLoading(false); setError(null) },
+      (err) => { setError(err.message); setLoading(false) }
     )
 
     return unsubscribe //stop listening when the component unmounts
   }, [reloadKey])
 
-  return { vendors, loading, error, reload: () => setReloadKey(prev => prev + 1) }
+  function reload() {
+    setLoading(true)
+    setError(null)
+    setReloadKey(prev => prev + 1)
+  }
+
+  return { vendors, loading, error, reload }
 }

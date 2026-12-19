@@ -2,26 +2,28 @@ import { useEffect, useState } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useAuth } from '../hooks/useAuth.js'
+import {
+  setFavouriteItem,
+  subscribeToFavourites,
+} from '../services/favourites.js'
 
 export function CartProvider({ children }) {
   const { user } = useAuth()
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
-  const [favourites, setFavourites] = useState([])
-  const favouritesKey = user ? `ce-favs-${user.uid}` : null
+  const [cloudFavourites, setCloudFavourites] = useState([])
+  const favourites = user ? cloudFavourites : []
 
   useEffect(() => {
-    if (!favouritesKey) {
-      setFavourites([])
-      return
-    }
+    if (!user) return
 
-    try {
-      const saved = localStorage.getItem(favouritesKey)
-      setFavourites(saved !== null ? JSON.parse(saved) : [])
-    } catch {
-      setFavourites([])
-    }
-  }, [favouritesKey])
+    const unsubscribe = subscribeToFavourites(
+      user.uid,
+      setCloudFavourites,
+      (err) => console.error('Favourites listener error:', err)
+    )
+
+    return unsubscribe
+  }, [user])
 
   const count = cart.reduce((sum, line) => sum + line.qty, 0)
   const total = cart.reduce(
@@ -68,16 +70,12 @@ export function CartProvider({ children }) {
   }
 
   function toggleFavourite(itemId) {
-    if (!favouritesKey) return
+    if (!user) return
 
-    setFavourites((previous) => {
-      const next = previous.includes(itemId)
-        ? previous.filter((id) => id !== itemId)
-        : [...previous, itemId]
-
-      localStorage.setItem(favouritesKey, JSON.stringify(next))
-      return next
-    })
+    const isAdding = !favourites.includes(itemId)
+    setFavouriteItem(user.uid, itemId, isAdding).catch((err) =>
+      console.error('Could not update favourite:', err)
+    )
   }
 
   return (
