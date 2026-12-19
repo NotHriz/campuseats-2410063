@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Link } from 'react-router'
 
 function MenuItemCard({ item, onAdd, user, isFavourite, onToggleFavourite }) {
@@ -22,4 +23,4 @@ function MenuItemCard({ item, onAdd, user, isFavourite, onToggleFavourite }) {
   )
 }
 
-export default MenuItemCard
+export default memo(MenuItemCard)

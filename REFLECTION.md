@@ -35,3 +35,19 @@ return onSnapshot(doc(db, 'favourites', uid), (snap) => onData(snap.exists() ? (
 4. **Bug note (for M2 Section 4.3):**
 - **Expired test-mode rules:** Seeding `/seed` initially failed with `Missing or insufficient permissions` because the Firestore test-mode rule date had passed; updating the rule in Firebase Console and publishing fixed it.
 - **`Vendor not found` on vendor pages:** In `src/hooks/useVendor.js`, importing `subscribeToVendors` instead of `subscribeToVendor` and a typo (`loadinng` instead of `loading`) skipped the loading state and prevented `setVendor` from running; fixing both made live vendor and menu updates work.
+
+## Week 8
+
+1. **Automated tests and what bugs they catch (for M2 Section 4.1):**
+   - `src/__tests__/validation.test.js` tests `validateCheckout` for a valid order, all missing fields, and an out-of-hours pickup time (`23:15`). It catches regressions where checkout allows empty forms or invalid pickup hours to submit.
+   - `src/__tests__/MenuItemCard.test.jsx` checks that the dish name and formatted `RM 7.50` price render, that clicking `Add to cart` calls `onAdd` with the item, and that unavailable items show a disabled `Sold out` button. It catches broken click handlers, wrong currency formatting, or accidentally letting students add sold-out dishes.
+   - `src/__tests__/ProtectedRoute.test.jsx` mocks `useAuth` to verify guests are redirected from `/orders` to `/login` while signed-in users see `/orders`. It catches auth-guard regressions that could expose private pages to signed-out visitors.
+   - `src/__tests__/features.test.js` tests `toggleFavouriteId` (digit 3 personal feature) for adding, removing, toggling twice, and not mutating the input array.
+
+2. **Firebase Hosting deployment steps, live URL, and problem hit (for M2 Section 4.2):**
+   - Ran `firebase login`, verified project `campuseats-2410063` with `firebase projects:list`, configured `firebase.json` (with `public: "dist"`, SPA rewrite `** -> /index.html`, and keeping `firestore.rules`) and `.firebaserc`, built with `npm run build`, and deployed with `firebase deploy --only hosting`.
+   - Live URL: `https://campuseats-2410063.web.app`.
+   - One problem hit: **update with any real issue hit during deployment / phone check (for example, authorised domain for Google sign-in or SPA rewrite on refresh).**
+
+3. **One decision from Weeks 5–8 I would make differently now (for M2 Section 4.4):**
+   - I would extract pure logic functions like `validateCheckout` and `toggleFavouriteId` into dedicated modules (`src/validation.js`, `src/features.js`) earlier in Weeks 3–6 instead of keeping them inside component files. Having them separated from React and Firebase makes them straightforward to test with Vitest and prevents UI refactors from accidentally breaking business rules.
