@@ -95,3 +95,11 @@
 - What I asked for: Help structuring the Week 8 performance tweaks, extracting pure functions for Vitest + React Testing Library, and setting up `firebase.json` for Firebase Hosting.
 - What I kept, changed or rejected, and why: Added `memo` on `MenuItemCard`, `useCallback` and `useMemo` in `CartProvider`, and `React.lazy` with `Suspense` for `DashboardPage`, `AdminPage`, and `SeedPage`. Extracted `validateCheckout` and `toggleFavouriteId` into pure modules for unit tests and deployed `dist` to Firebase Hosting.
 - One thing the AI got wrong and how I fixed it: When updating `firebase.json` for hosting, I had to make sure the existing `firestore.rules` entry stayed in place alongside the `** -> /index.html` SPA rewrite so refreshing nested routes wouldn't 404.
+
+
+## Week 9
+
+- Tool(s): Antigravity
+- What I asked for: Help implementing the Week 9 PWA setup (icons, `manifest.webmanifest`, loading shell in `index.html`, hand-written `public/sw.js`, `useInstallPrompt` hook, `Install app` button in `Header.jsx`, `firebase.json` `no-cache` header, and the Digit 3 `My favourites` manifest shortcut).
+- What I kept, changed or rejected, and why: Kept the four PNG icons in `public/icons/`, added the manifest with `maskable` icon and both `My orders` and `My favourites` shortcuts, wrote `public/sw.js` to cache the shell plus hashed `/assets/` files while bypassing `/__/`, and added `useInstallPrompt` to `Header.jsx`. Kept the existing `@media (max-width: 640px)` mobile header rule in `src/index.css` instead of duplicating it.
+- One thing the AI got wrong and how I fixed it: Checked `src/index.css` before appending the Lab 9 mobile header media query and saw the `@media (max-width: 640px)` block was already present, so I only added `.install-btn` to avoid duplicate CSS rules.
